@@ -12,25 +12,47 @@ namespace PlayerSystem
         private float _currentHealth;
 
         // Calls on health changed every time health value changes
+
+        /// <summary>
+        /// Gets or sets the current health.
+        /// </summary>
+        /// <remarks>The value is clamped between zero and the maximum health. Assigning a value that
+        /// differs from the current health invokes the health-changed callback.</remarks>
         public float CurrentHealth
         {
             get => _currentHealth;
             set
             {
-                _currentHealth = Mathf.Clamp(value, 0, _maxHealth);
-                if (value != CurrentHealth)
+                float clamped = Mathf.Clamp(value, 0f, _maxHealth);
+                if (!Mathf.Approximately(clamped, _currentHealth))
                 {
-                    OnHealthChange?.Invoke(value, _maxHealth);
+                    _currentHealth = clamped;
+                    OnHealthChange?.Invoke(_currentHealth, _maxHealth);
                 }
             }
         }
+
+        /// <summary>
+        /// Gets or sets the current velocity.
+        /// </summary>
         public Vector3 CurrentVelocity { get; set; }
+        /// <summary>
+        /// Gets or sets the current movement input.
+        /// </summary>
         public Vector3 CurrentMoveInput { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether the character is grounded.
+        /// </summary>
         public bool isGrounded { get; set; }
 
-        // events
+        // Events
 
         // Movement Events
+
+        /// <summary>
+        /// Occurs when the jump button is pressed.
+        /// </summary>
         public event Action OnJumpPressed;
         public void triggerPlayerJump()
         {
@@ -40,17 +62,12 @@ namespace PlayerSystem
         // Health Events
 
         /// <summary>
-        /// Raised whenever the player's health changes.
+        /// Occurs when the health value changes.
+        /// param name="currentHealth">The current health value.</param>
+        /// <param name="maxHealth">The maximum health value.</param>
         /// </summary>
-        /// <param name="currentHealth">The player's current health.</param>
-        /// <param name="maxHealth">The player's maximum health.</param>
-        public delegate void HealthChangedDelegate(float currentHealth, float maxHealth);
+        public event Action<float, float> OnHealthChange;
 
-        /// <summary>
-        /// Raised after the player's health changes.
-        /// <para>Parameters: <c>currentHealth</c>, <c>maxHealth</c>.</para>
-        /// </summary>
-        public event HealthChangedDelegate OnHealthChange;
     }
 }
 
