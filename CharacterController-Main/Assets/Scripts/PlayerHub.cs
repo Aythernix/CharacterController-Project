@@ -31,7 +31,6 @@ namespace PlayerSystem
                 }
             }
         }
-
         /// <summary>
         /// Gets or sets the current velocity.
         /// </summary>
@@ -40,11 +39,18 @@ namespace PlayerSystem
         /// Gets or sets the current movement input.
         /// </summary>
         public Vector3 CurrentMoveInput { get; set; }
-
         /// <summary>
         /// Gets or sets whether the character is grounded.
         /// </summary>
-        public bool isGrounded { get; set; }
+        public bool IsGrounded { get; set; }
+        /// <summary>
+        /// Gets or sets the normal of the ground surface.
+        /// </summary>
+        public Vector3 GroundNormal { get; set; }
+        /// <summary>
+        /// Gets or sets whether the character's hit their head on a ceiling or obstacle above them.
+        /// </summary>
+        public bool IsHeadBonked { get; set; }
 
         // Events
 

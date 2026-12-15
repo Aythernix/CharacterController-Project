@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+using Vertx.Debugging;
+#if UNITY_EDITOR
+using Physics = Vertx.Debugging.DrawPhysics;
+#endif
 namespace PlayerSystem
 {
     [RequireComponent(typeof(CharacterController))]
@@ -29,7 +32,7 @@ namespace PlayerSystem
         // Update is called once per frame
         void Update()
         {
-            playerHub.isGrounded = _controller.isGrounded;
+            playerHub.IsGrounded = _controller.isGrounded;
             CalculateGravity();
             applyMovement();
         }
@@ -49,7 +52,7 @@ namespace PlayerSystem
         {
             var velocity = playerHub.CurrentVelocity;
 
-            if (playerHub.isGrounded && velocity.y < 0)
+            if (playerHub.IsGrounded && velocity.y < 0)
             {
                 velocity.y = -2f; // Small negative value to keep the player grounded 
             }
@@ -79,7 +82,7 @@ namespace PlayerSystem
 
         private void Jump()
         {
-            if (playerHub.isGrounded)
+            if (playerHub.IsGrounded)
             {
                 var velocity = playerHub.CurrentVelocity;
                 velocity.y = _jumpForce;
