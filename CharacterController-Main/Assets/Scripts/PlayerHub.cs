@@ -31,10 +31,15 @@ namespace PlayerSystem
                 }
             }
         }
+        
         /// <summary>
-        /// Gets or sets the current velocity.
+        /// Gets or sets the function that provides the current velocity.
         /// </summary>
-        public Vector3 CurrentVelocity { get; set; }
+        public Func<Vector3> VelocityGetter { get; set; }
+        /// <summary>
+        /// Gets the current velocity, or <see cref="Vector3.zero"/> if no velocity getter is configured.
+        /// </summary>
+        public Vector3 CurrentVelocity => VelocityGetter != null ? VelocityGetter() : Vector3.zero;
         /// <summary>
         /// Gets or sets the current movement input.
         /// </summary>

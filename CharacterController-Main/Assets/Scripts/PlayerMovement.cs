@@ -6,37 +6,31 @@ using Physics = Vertx.Debugging.DrawPhysics;
 #endif
 namespace PlayerSystem
 {
-    [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(Rigidbody))]
     public class PlayerMovement : PlayerSpoke
     {
         // Serialized Fields
         [Header("Movement Settings")]
         [SerializeField] private float _moveSpeed = 5f;
-        [SerializeField] private float _jumpForce = 10f;
+        [SerializeField] private float _jumpSpeed = 5f;
         [SerializeField] private float _gravity = -9.81f;
         [SerializeField] private float _fallMultiplier = 2f;
         [SerializeField] private float _terminalVelocity = -20f;
 
         // Internal Fields
-        private CharacterController _controller;
-        
+        private Rigidbody _rb;
+
 
 
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        protected override void Awake()
         {
-            _controller = GetComponent<CharacterController>();
+            base.Awake();
+            _rb = GetComponent<Rigidbody>();
+            playerHub.VelocityGetter = () => _rb.linearVelocity;
         }
-        
-        // Update is called once per frame
-        void Update()
-        {
-            playerHub.IsGrounded = _controller.isGrounded;
-            CalculateGravity();
-            applyMovement();
-        }
-        
+
         protected override void SubscribeEvents()
         {
             playerHub.OnJumpPressed += Jump;
@@ -47,47 +41,45 @@ namespace PlayerSystem
             playerHub.OnJumpPressed -= Jump;
         }
 
-        // Calculates gravity and updates the player's vertical velocity
-        private void CalculateGravity()
+        private void FixedUpdate()
         {
-            var velocity = playerHub.CurrentVelocity;
-
-            if (playerHub.IsGrounded && velocity.y < 0)
-            {
-                velocity.y = -2f; // Small negative value to keep the player grounded 
-            }
-            else
-            {
-               float gravityMultiplier = (velocity.y < 0) ? _fallMultiplier : 1f;
-
-                velocity.y += _gravity *  gravityMultiplier * Time.deltaTime;
-                velocity.y = Mathf.Max(velocity.y, _terminalVelocity); // Clamp to terminal velocity
-            }
-
-            if ((_controller.collisionFlags & CollisionFlags.Above) != 0 && velocity.y > 0)
-            {
-                velocity.y = 0f;
-            }
-
-            playerHub.CurrentVelocity = velocity;
+           applyMovement();
         }
 
+        // Calculates gravity and updates the player's vertical velocity
+        private float CalculateGravity(float y)
+        {
+            if (playerHub.IsHeadBonked && y > 0)
+            {
+                y = 0f; // Stop upward movement if head bonked
+            }
+
+            float gravityMultiplier = (y < 0) ? _fallMultiplier : 1f;
+            y += _gravity * gravityMultiplier * Time.fixedDeltaTime;
+            return Mathf.Max(y, _terminalVelocity); // Clamp to terminal velocity
+        }
 
         private void applyMovement()
         {
+            Vector3 vel = _rb.linearVelocity;
+            vel.y = CalculateGravity(vel.y);
 
-            Vector3 finalMove = playerHub.CurrentMoveInput * _moveSpeed + playerHub.CurrentVelocity;
-            _controller.Move(finalMove * Time.deltaTime);
+            Vector3 input = playerHub.CurrentMoveInput;
+            vel.x = input.x * _moveSpeed;
+            vel.z = input.z * _moveSpeed;
+
+            _rb.linearVelocity = vel;
         }
 
         private void Jump()
         {
             if (playerHub.IsGrounded)
             {
-                var velocity = playerHub.CurrentVelocity;
-                velocity.y = _jumpForce;
-                playerHub.CurrentVelocity = velocity;
+                var vel = _rb.linearVelocity;
+                vel.y = _jumpSpeed;
+                _rb.linearVelocity = vel;
             }
         }
+
     }
 }
