@@ -1,19 +1,26 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
+[RequireComponent(typeof(ICharacterBrain))]
+[RequireComponent (typeof(ICharacterMotor))]
 public class CharacterContext : MonoBehaviour
 {
     // --------- Refrences --------------------------------------------
     public ICharacterBrain Brain {  get; private set; }
     public ICharacterMotor Motor { get; private set; }
 
+    private void Awake()
+    {
+        Brain = GetComponent<ICharacterBrain>();
+        Motor = GetComponent<ICharacterMotor>();
+    }
+
     // --------- Event Bus --------------------------------------------
     private readonly Dictionary<GameplayTag, Action> _events = new();
 
     public void RaiseEvent(GameplayTag tag)
     {
-        if (tag == null)
+        if (tag != null)
         {
             _events.TryGetValue(tag, out Action action);
             action?.Invoke();
@@ -52,45 +59,61 @@ public class CharacterContext : MonoBehaviour
     // Source, Mult
     private readonly Dictionary<GameplayTag, float> _speedMultipliers = new();
 
+    
     public bool IsGrounded { get; private set; }
     public Vector3 GroundNormal { get; private set; }
     public float SpeedMultiplier
     {
         get
         {
-            float total = 1;
+            float total = 0;
             foreach (var mult in _speedMultipliers)
             {
                 total += mult.Value;
             }
-            return total;
+            if (total > 0) return total;
+            else return 1;
         }
     }
+    /// <summary>Returns the combined speed multiplier, or 1.0 when no modifiers are active.</summary>
+    /// <param name="source">The source of the multiplier.</param>
+    /// <param name="multiplier">
+    /// The multiplier. <note type="note">Values below one are slower</note>
+    /// </param>
     public void AddMultiplier (GameplayTag source , float multiplier)
     {
-        _speedMultipliers.Add(source, multiplier);
+        _speedMultipliers[source] = multiplier;
     }
+    /// <summary>
+    /// Sets or replaces the speed multiplier supplied by this source.
+    /// </summary>
+    /// <param name="source">The gameplay tag identifying the speed multiplier to remove.</param>
     public void RemoveMultiplier(GameplayTag source)
     {
-        if (_speedMultipliers.ContainsKey(source))
+        if (_speedMultipliers.TryGetValue(source, out _))
         {
             _speedMultipliers.Remove(source);
         }
     }
 
-    Vector3 velocity => Motor.Velocity;
     
+    public Vector3 velocity => Motor.Velocity;
     
-    void AddState(GameplayTag tag)
+    public void AddState(GameplayTag tag)
     {
+        if (tag  == null) return;
         _gameplayTags.Add(tag);
     }
-    void RemoveState(GameplayTag tag)
+
+    public void RemoveState(GameplayTag tag)
     {
+        if (tag == null) return;
         _gameplayTags.Remove(tag);
     }
-    bool HasState(GameplayTag tag)
+
+    public bool HasState(GameplayTag tag)
     {
+        if (tag == null) return false
         return _gameplayTags.Contains(tag);
     }
 }
