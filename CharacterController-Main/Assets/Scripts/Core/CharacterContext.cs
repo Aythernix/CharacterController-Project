@@ -1,17 +1,16 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-[RequireComponent(typeof(CharacterBrain))]
+
 [RequireComponent (typeof(CharacterMotor))]
 public class CharacterContext : MonoBehaviour
 {
     // --------- Refrences --------------------------------------------
-    public CharacterBrain Brain {  get; private set; }
+    public CharacterInputData Input { get; private set; } = new();
     public CharacterMotor Motor { get; private set; }
 
     private void Awake()
     {
-        Brain = GetComponent<CharacterBrain>();
         Motor = GetComponent<CharacterMotor>();
     }
 
