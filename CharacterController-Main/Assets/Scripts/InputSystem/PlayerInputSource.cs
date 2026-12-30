@@ -55,6 +55,7 @@ public class PlayerInputSource : CharacterModule
         _moveAction.action.performed -= OnMove;
         _moveAction.action.canceled -= OnMove;
         _jumpAction.action.performed -= OnJump;
+        _jumpAction.action.performed -= OnJump;
 
         _moveAction.action.Disable();
         _jumpAction.action.Disable();
