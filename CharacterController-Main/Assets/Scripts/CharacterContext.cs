@@ -109,7 +109,7 @@ public class CharacterContext : MonoBehaviour
 
     public bool HasState(GameplayTag tag)
     {
-        if (tag == null) return false
+        if (tag == null) return false;
         return _gameplayTags.Contains(tag);
     }
 }
