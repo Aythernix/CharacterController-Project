@@ -1,20 +1,6 @@
-
-
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
-
-
-// Ability Binds
-[System.Serializable]
-public struct AbilityBinding
-{
-    public GameplayTag tag;
-    public InputActionReference inputAction;
-}
-
-// Input Data
 public class CharacterInputData
 {
     public Vector2 Move;
@@ -89,56 +75,4 @@ public class CharacterInputData
         Move = Vector2.zero;
         Look = Vector2.zero;
     }
-}
-
-// Brain
-public interface ICharacterBrain
-{
-    void Initialize(CharacterContext ctx);
-    void EarlyTick(float deltaTime);
-    void Tick(float deltaTime);
-    void LateTick(float deltaTime);
-    void FixedTick(float fixedDeltaTime);
-
-    CharacterInputData CurrentInput { get; }
-}
-
-public interface ICharacterMotor
-{
-    void Initialize();
-    void FixedStep(float fixedDeltaTime);
-
-    Vector3 Velocity { get; }
-    bool IsGrounded { get; }
-    Vector3 GroundNormal { get; }
-    bool IsOnEdge { get; }
-
-    void SetTargetVelocity(Vector3 target, float acceleration);
-    void SetFacing(Vector3 direction, float turnSpeed);
-
-    void SetInstantVelocity(Vector3 velocity);
-    void AddImpulse(Vector3 impulse);
-    void SetGravityEnabled(bool enabled);
-}
-
-public interface ICharacterAbility
-{
-    void Initialize(CharacterContext ctx);
-    void EarlyTick(float deltaTime);
-    void Tick(float deltaTime);
-    void LateTick(float deltaTime);
-    void FixedTick(float fixedDeltaTime);
-
-    GameplayTag ActionTag { get; }
-    GameplayTag StartEvent { get; }
-    GameplayTag EndEvent { get; }
-    int Priority { get; }
-    bool IsActive { get; }
-
-    bool BlocksLowerPriority { get; }
-
-    void TryStartAbility();
-    void CancelAbility();
-    void ResetAbility();
-
 }
