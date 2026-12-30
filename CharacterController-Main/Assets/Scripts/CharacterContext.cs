@@ -75,11 +75,7 @@ public class CharacterContext : MonoBehaviour
             else return 1;
         }
     }
-    /// <summary>Returns the combined speed multiplier, or 1.0 when no modifiers are active.</summary>
-    /// <param name="source">The source of the multiplier.</param>
-    /// <param name="multiplier">
-    /// The multiplier. <note type="note">Values below one are slower</note>
-    /// </param>
+
     public void AddMultiplier (GameplayTag source , float multiplier)
     {
         _speedMultipliers[source] = multiplier;

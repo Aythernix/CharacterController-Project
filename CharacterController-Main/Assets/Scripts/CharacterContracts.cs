@@ -30,8 +30,18 @@ public class CharacterInputData
     {
         if (action == null) return;
 
-        if (isHeld) _held.Add(action);
-        else _held.Remove(action);
+        if (isHeld)
+        {
+            _held.Add(action);
+            return;
+        }
+
+        // Remove returns true only if it was actually held
+        if (_held.Remove(action))
+        {
+            _releasedFixed.Add(action);
+            _releasedFrame.Add(action);
+        }
     }
 
     public void Trigger(GameplayTag action)
@@ -42,14 +52,31 @@ public class CharacterInputData
         _pressedFrame.Add(action);
     }
 
+    public void SetReleased(GameplayTag action)
+    {
+        if (action == null) return;
+
+        _releasedFrame.Add(action);
+        _releasedFixed.Add(action);
+    }
+
     public bool IsHeld(GameplayTag action) => _held.Contains(action);
     public bool WasPressedFrame(GameplayTag action) => _pressedFrame.Contains(action);
     public bool WasReleasedFrame(GameplayTag action) => _releasedFrame.Contains(action);
     public bool WasPressedFixed(GameplayTag action) => _pressedFixed.Contains(action);
     public bool WasReleasedFixed(GameplayTag action) => _releasedFixed.Contains(action);
 
-    public void ClearOneShotFrame() => _pressedFrame.Clear();
-    public void ClearOneShotFixed() => _pressedFixed.Clear();
+    public void ClearOneShotFrame()
+    {
+        _pressedFrame.Clear();
+        _releasedFrame.Clear();
+    }
+
+    public void ClearOneShotFixed()
+    {
+        _pressedFixed.Clear();
+        _releasedFixed.Clear();
+    }
 
     // Resets inputs if character gets disabled
     public void ClearAll()
@@ -71,20 +98,20 @@ public interface ICharacterBrain
     void EarlyTick(float deltaTime);
     void Tick(float deltaTime);
     void LateTick(float deltaTime);
-    void FixedTick(float FixedDeltaTime);
+    void FixedTick(float fixedDeltaTime);
 
     CharacterInputData CurrentInput { get; }
 }
 
 public interface ICharacterMotor
 {
-    void Intialize();
+    void Initialize();
     void FixedStep(float fixedDeltaTime);
 
     Vector3 Velocity { get; }
     bool IsGrounded { get; }
     Vector3 GroundNormal { get; }
-    bool isOnEdge { get; }
+    bool IsOnEdge { get; }
 
     void SetTargetVelocity(Vector3 target, float acceleration);
     void SetFacing(Vector3 direction, float turnSpeed);
