@@ -6,7 +6,7 @@ public class CharacterRoot : MonoBehaviour
 {
     private CharacterContext _context;
     [SerializeField] private List<CharacterModule> _characterModuels;
-    [SerializeFiled] private List<CharacterAddons> _chracterAddons;
+    //[SerializeFiled] private List<CharacterAddons> _chracterAddons;
 
     private void Awake()
     {
