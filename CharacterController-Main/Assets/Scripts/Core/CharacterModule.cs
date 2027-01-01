@@ -2,7 +2,19 @@ using UnityEngine;
 
 public abstract class CharacterModule : MonoBehaviour
 {
-    public int priority;
+    [SerializeField] private int _priority = 0;
+    [SerializeField] private bool _canTick;
+
+    public virtual int Priority 
+    {  
+        get { return _priority; } 
+    }
+    public bool CanTick
+    {
+        get { return _canTick; }
+        set { _canTick = value; }
+    }
+
     public abstract void Initialize(CharacterContext context);
     public virtual void Tick(float deltaTime) { }
     public virtual void FixedTick(float fixedDeltaTime) { }
