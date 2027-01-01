@@ -1,14 +1,17 @@
+
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerInputSource : CharacterModule
 {
-    [Header("Input Actions")]
+    [Header("Vector Input Actions")]
     [SerializeField] private InputActionReference _moveAction;
-    [SerializeField] private InputActionReference _jumpAction;
+    [SerializeField] private InputActionReference _lookAction;
 
     [Header("Ability Tags")]
-    [SerializeField] private GameplayTag _jumpTag;
+    [SerializeField] private List<AbilityBinding> _abilityBinds = new();
 
     private CharacterContext _context;
     private bool _subscribed;
@@ -17,8 +20,7 @@ public class PlayerInputSource : CharacterModule
     {
         _context = context;
 
-        if (isActiveAndEnabled)
-            SubscribeInput();
+        if (isActiveAndEnabled) SubscribeInput();
     }
 
     private void OnEnable()
@@ -34,16 +36,15 @@ public class PlayerInputSource : CharacterModule
     private void SubscribeInput()
     {
         // OnEnable may run before the root initializes this module.
-        if (_context == null || _subscribed)
-            return;
+        if (_context == null || _subscribed) return;
 
-        _moveAction.action.performed += OnMove;
-        _moveAction.action.canceled += OnMove;
-        _jumpAction.action.performed += OnJump;
-        _jumpAction.action.canceled += OnJump;
+        BindVector(_moveAction, OnMove);
+        BindVector(_lookAction, OnLook);
 
-        _moveAction.action.Enable();
-        _jumpAction.action.Enable();
+        foreach (var ability in _abilityBinds)
+        {
+            ability.Bind(_context.Input);
+        }
 
         _subscribed = true;
     }
@@ -52,33 +53,35 @@ public class PlayerInputSource : CharacterModule
     {
         if (!_subscribed) return;
 
-        _moveAction.action.performed -= OnMove;
-        _moveAction.action.canceled -= OnMove;
-        _jumpAction.action.performed -= OnJump;
-        _jumpAction.action.performed -= OnJump;
+        UnbindVector(_moveAction, OnMove);
+        UnbindVector(_lookAction, OnLook);
 
-        _moveAction.action.Disable();
-        _jumpAction.action.Disable();
+        foreach (var ability in _abilityBinds)
+        {
+            ability.Unbind(_context.Input);
+        }
 
         _subscribed = false;
     }
 
-    private void OnMove(InputAction.CallbackContext callback)
+    private void BindVector(InputActionReference actionRef, Action<InputAction.CallbackContext> method)
     {
-        _context.Input.SetMove(callback.ReadValue<Vector2>());
+        if (actionRef == null) return;
+        actionRef.action.performed += method;
+        actionRef.action.canceled += method;
+        actionRef.action.Enable();
     }
 
-    private void OnJump(InputAction.CallbackContext callback)
+    private void UnbindVector(InputActionReference actionRef, Action<InputAction.CallbackContext> method)
     {
-        if (callback.performed)
-        {
-            _context.Input.SetHeld(_jumpTag, isHeld: true);
-        }
-        else if (callback.canceled)
-        {
-            _context.Input.SetHeld(_jumpTag, isHeld:  false);
-        }
+        if (actionRef == null) return;
+        actionRef.action.performed -= method;
+        actionRef.action.canceled -= method;
+        actionRef.action.Disable();
     }
 
-    
+    private void OnMove(InputAction.CallbackContext ctx) => _context.Input.SetMove(ctx.ReadValue<Vector2>());
+    private void OnLook (InputAction.CallbackContext ctx) => _context.Input.SetLook(ctx.ReadValue<Vector2>());
+
+
 }
