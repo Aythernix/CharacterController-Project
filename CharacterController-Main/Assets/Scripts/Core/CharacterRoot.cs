@@ -76,15 +76,4 @@ public class CharacterRoot : MonoBehaviour
             if (module.CanTick && module.isActiveAndEnabled) module.FixedTick(fixedDeltaTime);
         }
     }
-
-#if UNITY_EDITOR
-    [ContextMenu("Auto-Collect Modules")]
-    private void CollectModules()
-    {
-        _characterModuels.Clear();
-        GetComponentsInChildren(true, _characterModuels);
-        _characterModuels.Sort((moduleA, MoudleB) => moduleA.Priority.CompareTo(MoudleB.Priority));
-        UnityEditor.EditorUtility.SetDirty(this);
-    }
-#endif
 }

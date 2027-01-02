@@ -3,7 +3,7 @@ using UnityEngine;
 public abstract class CharacterModule : MonoBehaviour
 {
     [SerializeField] private int _priority = 0;
-    [SerializeField] private bool _canTick;
+    [SerializeField] private bool _canTick = true;
 
     public virtual int Priority 
     {  

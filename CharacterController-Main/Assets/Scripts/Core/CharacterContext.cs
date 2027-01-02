@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent (typeof(CharacterMotor))]
+// [RequireComponent (typeof(CharacterMotor))]
 public class CharacterContext : MonoBehaviour
 {
     // --------- Refrences --------------------------------------------
@@ -30,33 +30,33 @@ public class CharacterContext : MonoBehaviour
     {
         if (tag == null || listener == null) return;
 
-        _events.TryGetValue(tag, out Action existing);
-        _events[tag] = existing + listener;
+        _events.TryGetValue(tag, out Action existingListeners);
+        _events[tag] = existingListeners + listener;
     }
 
     public void Unsubscribe(GameplayTag tag, Action listener)
     {
         if (tag == null || listener == null) return;
 
-        if (_events.TryGetValue(tag, out Action existing))
+        if (_events.TryGetValue(tag, out Action existingListeners))
         {
-            existing -= listener;
+            existingListeners -= listener;
 
-            if (existing == null)
+            if (existingListeners == null)
             {
                 _events.Remove(tag);
             }
             else
             {
-                _events[tag] = existing;
+                _events[tag] = existingListeners;
             }
         }
     }
 
     // --------- States --------------------------------------------
-    private readonly HashSet<GameplayTag> _gameplayTags = new();
+    private readonly HashSet<GameplayTag> _gameplayTags = new(16);
     // Source, Mult
-    private readonly Dictionary<GameplayTag, float> _speedMultipliers = new();
+    private readonly Dictionary<GameplayTag, float> _speedMultipliers = new(16);
 
     
     public bool IsGrounded { get; private set; }
@@ -65,25 +65,25 @@ public class CharacterContext : MonoBehaviour
     {
         get
         {
-            float total = 0;
+            float total = 1f;
             foreach (var mult in _speedMultipliers)
             {
-                total += mult.Value;
+                total *= mult.Value;
             }
-            if (total > 0) return total;
-            else return 1;
+            return total;
         }
     }
 
-    public void AddMultiplier (GameplayTag source , float multiplier)
+    public void AddMovementMultiplier(GameplayTag source, float multiplier)
     {
+        if (source == null) return;
         _speedMultipliers[source] = multiplier;
     }
     /// <summary>
     /// Sets or replaces the speed multiplier supplied by this source.
     /// </summary>
     /// <param name="source">The gameplay tag identifying the speed multiplier to remove.</param>
-    public void RemoveMultiplier(GameplayTag source)
+    public void RemoveMovementMultiplier(GameplayTag source)
     {
         if (_speedMultipliers.TryGetValue(source, out _))
         {
